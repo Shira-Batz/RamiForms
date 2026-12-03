@@ -266,34 +266,6 @@ select {
     margin-top: 35px;
 }
 
-.pdf-tip {
-    background: #f0f9ff;
-    border: 1px solid #bae6fd;
-    border-radius: 8px;
-    padding: 14px 18px;
-    margin-bottom: 18px;
-    font-size: 15px;
-}
-
-.pdf-tip ol {
-    margin: 8px 0 4px;
-    padding-inline-start: 22px;
-}
-
-.pdf-tip li {
-    margin-bottom: 4px;
-}
-
-.pdf-tip .download-tool {
-    display: inline-block;
-    background: var(--primary);
-    color: white;
-    text-decoration: none;
-    padding: 3px 12px;
-    border-radius: 6px;
-    font-weight: bold;
-}
-
 .zip-option {
     display: flex;
     gap: 8px;

@@ -450,7 +450,6 @@ async function fillForm(form, values) {
 // בטופס PDF כותבים את הטקסט מעל הקווים הריקים, לפי המיקום שנשמר ב-forms.js.
 
 // טפסי Word יורדים כ-PDF, אלא אם סומן "הורדה כ-Word". טפסי שדות דן הם PDF תמיד.
-// (ממיר ה-PDF ל-Windows, tools-windows/ממיר-ל-PDF.bat, עדיין בבדיקה ולכן לא מוצג באתר.)
 // לכל טופס Word יש גרסת PDF מוכנה (templates-pdf, נבנתה ע"י tools/build_word_pdfs.py) ומיקומי השדות בה (pdfFields).
 function asPdf(form) {
     if (form.type === 'pdf') return true;
