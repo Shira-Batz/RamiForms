@@ -449,12 +449,13 @@ async function fillForm(form, values) {
 // ---------- טפסי PDF (שדות דן) ----------
 // בטופס PDF כותבים את הטקסט מעל הקווים הריקים, לפי המיקום שנשמר ב-forms.js.
 
-// טפסי Word יורדים כ-PDF, אלא אם סומן "הורדה כ-Word". טפסי שדות דן הם PDF תמיד.
+// טפסי Word יורדים כ-Word (ואת ה-PDF עושים בממיר שמשתמש ב-Word שבמחשב, tools-windows/ממיר-ל-PDF.bat),
+// אלא אם סומן "PDF ישירות מהאתר". טפסי שדות דן הם PDF תמיד.
 // לכל טופס Word יש גרסת PDF מוכנה (templates-pdf, נבנתה ע"י tools/build_word_pdfs.py) ומיקומי השדות בה (pdfFields).
 function asPdf(form) {
     if (form.type === 'pdf') return true;
-    const asWord = document.getElementById('asWord');
-    return Boolean(form.pdfFields) && !(asWord && asWord.checked);
+    const direct = document.getElementById('asPdfDirect');
+    return Boolean(form.pdfFields) && Boolean(direct && direct.checked);
 }
 
 const fontCache = {};
@@ -479,24 +480,6 @@ async function fillPdfForm(form, values) {
         : { he: font, latin: font };
     const pages = doc.getPages();
     const signatureImages = {};
-
-    // הטופס הריק (עם כל ה"<השלם מידע>"), נטען רק אם יש שדה ריק
-    let emptyPages = null;
-    const copyFromEmptyForm = async (form, doc, pages, field) => {
-        if (!emptyPages) {
-            const bytes = await (await fetch(`templates-pdf-empty/${form.id}.pdf`, { cache: 'no-cache' })).arrayBuffer();
-            emptyPages = await doc.embedPdf(bytes, pages.map((_, i) => i));
-        }
-        const page = pages[field.page];
-        const H = page.getHeight();
-        for (const [x0, top, x1, bottom] of field.placeholder) {
-            // מציירים את העמוד הריק רק בתוך המלבן של השדה
-            page.pushOperators(PDFLib.pushGraphicsState(), PDFLib.rectangle(x0, H - bottom, x1 - x0, bottom - top),
-                PDFLib.clip(), PDFLib.endPath());
-            page.drawPage(emptyPages[field.page], { x: 0, y: 0 });
-            page.pushOperators(PDFLib.popGraphicsState());
-        }
-    };
 
     for (const field of fromWord ? form.pdfFields : form.fields) {
         const page = pages[field.page];
@@ -534,11 +517,7 @@ async function fillPdfForm(form, values) {
         }
 
         const text = values[field.key];
-        if (!text) {
-            // שדה ריק בטופס Word: מעתיקים את "<השלם מידע>" בדיוק כמו שהוא מופיע בטופס הריק (templates-pdf-empty)
-            if (field.placeholder) await copyFromEmptyForm(form, doc, pages, field);
-            continue;
-        }
+        if (!text) continue; // שדה ריק נשאר ריק (בלי "<השלם מידע>")
         // בטופס Word: בגודל של הטקסט במקום הזה. מקטינים את הגופן רק אם הטקסט ארוך מהמקום הפנוי
         const fonts = await fontsFor(field);
         let size = fromWord ? field.size : Math.min(field.size || 10, 10);

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>מילוי טפסי מינהל התכנון - כללי</title>
-    <link rel="stylesheet" href="../shared/forms-app.css?v=c7328d35">
+    <link rel="stylesheet" href="../shared/forms-app.css?v=dc99ae53">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <!-- הטפסים יורדים כ-PDF: ספריות לכתיבה על PDF ולסידור טקסט מעורב עברית/מספרים -->
     <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
@@ -32,12 +32,22 @@
 
         <div class="actions">
             <label class="zip-option"><input type="checkbox" id="asZip"> הורדה כקובץ ZIP אחד במקום קבצים נפרדים</label>
-            <label class="zip-option"><input type="checkbox" id="asWord"> הורדה כקובצי Word (לעריכה) במקום PDF</label>
+            <div class="pdf-tip">
+                <b>📄 צריכים PDF? (בדיוק כמו ב-Word)</b>
+                <ol>
+                    <li>פעם אחת בלבד: <a class="download-tool" href="../tools-windows/ממיר-ל-PDF.bat" download>הורדת ממיר ה-PDF</a>
+                        ושמירה שלו על שולחן העבודה.</li>
+                    <li>מורידים מכאן את הטפסים, וגוררים אותם (או את קובץ ה-ZIP) על האייקון של הממיר.</li>
+                    <li>קובצי ה-PDF מופיעים באותה תיקייה ✅</li>
+                </ol>
+                <span class="hint">בפעם הראשונה הדפדפן או Windows עשויים לשאול אם לשמור או להפעיל את הקובץ: לוחצים "שמור" / "הפעל בכל זאת".</span>
+            </div>
+            <label class="zip-option"><input type="checkbox" id="asPdfDirect"> הורדה כ-PDF ישירות מהאתר (מהיר, אבל טקסט ארוך עלול לא להיכנס בשורה)</label>
             <button id="generateBtn" onclick="generate()">מלא והורד את הטפסים שנבחרו</button>
         </div>
     </div>
 
-    <script src="../shared/forms-app.js?v=83de6bc5"></script>
+    <script src="../shared/forms-app.js?v=e65627e2"></script>
 </body>
 
 </html>
