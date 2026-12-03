@@ -105,9 +105,16 @@ $form.Controls.Add($label)
 $form.Show()
 [System.Windows.Forms.Application]::DoEvents()
 
+# מדידת זמנים: אם ההמרה איטית, ההודעה בסוף מראה איזה שלב לקח הכי הרבה זמן
+$clock = [Diagnostics.Stopwatch]::StartNew()
+$step = [Diagnostics.Stopwatch]::new()
+$slowOpen = 0; $slowOpenName = ''
+$slowSave = 0; $slowSaveName = ''
+
 $word = $null
 try {
     $word = New-Object -ComObject Word.Application
+    $wordStart = $clock.Elapsed.TotalSeconds
 } catch {
     $form.Close()
     Show-Message 'לא מצאנו Word במחשב הזה, ולכן אי אפשר להמיר ל-PDF.' 'Error'
@@ -119,6 +126,14 @@ $failed = @()
 try {
     $word.Visible = $false
     $word.DisplayAlerts = 0
+    $word.ScreenUpdating = $false
+    try { $word.AutomationSecurity = 3 } catch { } # בלי מאקרו ובלי שאלות עליהן
+    # בדיקת איות ודקדוק תוך כדי מאטה פתיחה של מסמכים בעברית. מכבים בזמן ההמרה ומחזירים בסוף כמו שהיה
+    $options = $word.Options
+    $spelling = $options.CheckSpellingAsYouType
+    $grammar = $options.CheckGrammarAsYouType
+    $options.CheckSpellingAsYouType = $false
+    $options.CheckGrammarAsYouType = $false
     $i = 0
     foreach ($job in $jobs) {
         $i++
@@ -128,8 +143,19 @@ try {
         try {
             try { Unblock-File -LiteralPath $job.Source -ErrorAction Stop } catch { }
             # Open(קובץ, בלי שאלות המרה, לקריאה בלבד, בלי רשימת קבצים אחרונים)
+            $name = [IO.Path]::GetFileNameWithoutExtension($job.Source)
+            $step.Restart()
             $doc = $word.Documents.Open($job.Source, $false, $true, $false)
-            $doc.ExportAsFixedFormat($job.Pdf, 17) # 17 = PDF
+            if ($step.Elapsed.TotalSeconds -gt $slowOpen) { $slowOpen = $step.Elapsed.TotalSeconds; $slowOpenName = $name }
+            $step.Restart()
+            try {
+                # PDF רגיל להדפסה, בלי תגיות נגישות ובלי סימניות (הן מאטות את השמירה)
+                # (קובץ, PDF, לא לפתוח, להדפסה, כל המסמך, 1, 1, תוכן, מאפיינים, הרשאות, בלי סימניות, בלי תגיות, גופנים חסרים כתמונה, לא PDF/A)
+                $doc.ExportAsFixedFormat($job.Pdf, 17, $false, 0, 0, 1, 1, 0, $true, $true, 0, $false, $true, $false)
+            } catch {
+                $doc.ExportAsFixedFormat($job.Pdf, 17)
+            }
+            if ($step.Elapsed.TotalSeconds -gt $slowSave) { $slowSave = $step.Elapsed.TotalSeconds; $slowSaveName = $name }
             $done++
         } catch {
             $failed += [IO.Path]::GetFileName($job.Source)
@@ -138,6 +164,10 @@ try {
         }
     }
 } finally {
+    try {
+        $options.CheckSpellingAsYouType = $spelling
+        $options.CheckGrammarAsYouType = $grammar
+    } catch { }
     try { $word.Quit() } catch { }
     [void][Runtime.InteropServices.Marshal]::ReleaseComObject($word)
     foreach ($temp in $tempFolders) { Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction SilentlyContinue }
@@ -146,9 +176,20 @@ try {
 
 foreach ($folder in ($openFolders | Select-Object -Unique)) { Start-Process explorer.exe -ArgumentList "`"$folder`"" }
 
+$total = [math]::Round($clock.Elapsed.TotalSeconds)
+$times = ''
+if ($total -ge 30) {
+    # איטי: מראים את הזמנים, כדי שאפשר יהיה לצלם את ההודעה ולמצוא את הסיבה
+    $f = { param($x) [math]::Round($x, 1) }
+    $times = "`n`nזמנים (בשניות):`n" +
+        "פתיחת Word: $(& $f $wordStart)`n" +
+        "פתיחת הטופס האיטי ביותר: $(& $f $slowOpen) ($slowOpenName)`n" +
+        "שמירה כ-PDF האיטית ביותר: $(& $f $slowSave) ($slowSaveName)"
+}
+
 if ($failed.Count) {
     $hint = 'אם אחד מקובצי ה-PDF פתוח בתוכנה אחרת, סגרו אותו ונסו שוב.'
-    Show-Message ("נוצרו $done קובצי PDF.`n`nלא הצלחנו להמיר:`n" + ($failed -join "`n") + "`n`n" + $hint) 'Warning'
+    Show-Message ("נוצרו $done קובצי PDF.`n`nלא הצלחנו להמיר:`n" + ($failed -join "`n") + "`n`n" + $hint + $times) 'Warning'
 } else {
-    Show-Message "מוכן! נוצרו $done קובצי PDF."
+    Show-Message ("מוכן! נוצרו $done קובצי PDF (תוך $total שניות)." + $times)
 }
