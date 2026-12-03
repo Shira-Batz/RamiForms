@@ -26,20 +26,6 @@
   הצבע ומוחק את הטקסט "<השלם מידע>". מריצים אחרי `build_forms.py`: `python3 tools/build_word_pdfs.py general`
   צריך פונטים ברוחב זהה לפונטים של Word (פרטים בראש הקובץ), אחרת שבירות השורות ב-PDF יהיו שונות.
 
-## PDF מ-Word של מיקרוסופט (הדרך המדויקת)
-כשמוגדר מזהה אפליקציה ב-`shared/ms-config.js`, האתר לא כותב על גרסת ה-PDF המוכנה. במקום זה הוא ממלא את קובץ ה-Word,
-מעלה אותו לתיקייה זמנית `RamiForms-temp` ב-OneDrive של המשתמש, מקבל ממיקרוסופט PDF (Word עצמו ממיר, כך שהשורות נשברות
-בדיוק כמו ב-Word) ומוחק את הקובץ הזמני (הוא עובר לסל המחזור של OneDrive). הקוד: `shared/word-pdf.js`.
-כל משתמש מתחבר פעם אחת עם חשבון מיקרוסופט (פרטי או של העבודה).
-
-רישום האפליקציה (פעם אחת, חינם):
-1. נכנסים ל-https://entra.microsoft.com, אחר כך App registrations ואז New registration.
-2. Name: `RamiForms`. Supported account types: האפשרות שכוללת גם *personal Microsoft accounts*.
-3. Redirect URI: בוחרים **Single-page application (SPA)** ומדביקים את כתובת האתר ואחריה
-   `/completion-forms/shared/ms-redirect.html` (למשל `https://<שם>.github.io/RamiForms/completion-forms/shared/ms-redirect.html`).
-4. Register. מעתיקים את **Application (client) ID** ומדביקים אותו ב-`shared/ms-config.js` בתוך `MS_CLIENT_ID = '...'`.
-5. מריצים `python3 tools/stamp_versions.py`.
-
 ## טפסי PDF (שדות דן)
 בשדות דן הטפסים הם חוברות PDF עם קווים ריקים (`____`). האתר כותב את הטקסט מעל כל קו, לפי המיקום שלו.
 - `pdf_blanks.py` - מציג את הקווים הריקים בכל עמוד, עם התווית שלפני כל קו.

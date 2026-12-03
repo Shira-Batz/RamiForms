@@ -433,8 +433,7 @@ async function fillForm(form, values) {
         signerId: values[`${form.signer}.id`] || '',
         signature: signatures[form.signer] || null
     };
-    const wordToPdf = asPdf(form) && form.type !== 'pdf' && msWordPdf();
-    if (asPdf(form) && !wordToPdf) return fillPdfForm(form, formValues);
+    if (asPdf(form)) return fillPdfForm(form, formValues);
     const response = await fetch(`templates/${form.id}.docx`, { cache: 'no-cache' });
     if (!response.ok) throw new Error(`לא הצלחנו לטעון את ${form.id}`);
     const zip = await JSZip.loadAsync(await response.arrayBuffer());
@@ -444,14 +443,8 @@ async function fillForm(form, values) {
         }
     }
     if (formValues.signatureUsed) await addSignatureImage(zip, formValues.signature);
-    const docx = await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
-    // ה-PDF נוצר מקובץ ה-Word הממולא ב-Word של מיקרוסופט, כך שהשורות נשברות בדיוק כמו ב-Word
-    return wordToPdf ? WordPdf.convert(msToken, docx) : docx;
+    return zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
 }
-
-// ההתחברות למיקרוסופט של ההורדה הנוכחית (word-pdf.js, נטען רק באתרים של טפסי Word)
-let msToken = null;
-const msWordPdf = () => typeof WordPdf !== 'undefined' && WordPdf.enabled;
 
 // ---------- טפסי PDF (שדות דן) ----------
 // בטופס PDF כותבים את הטקסט מעל הקווים הריקים, לפי המיקום שנשמר ב-forms.js.
@@ -631,15 +624,6 @@ async function generate() {
     const forms = selectedForms();
     if (!forms.length) return alert('יש לבחור לפחות טופס אחד.');
     const btn = document.getElementById('generateBtn');
-    if (msWordPdf() && forms.some(f => asPdf(f) && f.type !== 'pdf')) {
-        // ראשון, ישר מהלחיצה: אחרת הדפדפן חוסם את חלון ההתחברות
-        try {
-            msToken = await WordPdf.getToken();
-        } catch (e) {
-            console.error(e);
-            return alert('לא הצלחנו להתחבר לחשבון מיקרוסופט, ולכן אי אפשר ליצור PDF.\nאפשר לנסות שוב, או לסמן "הורדה כקובצי Word".');
-        }
-    }
     btn.disabled = true;
     btn.innerText = 'מכין טפסים... נא להמתין';
     const values = collectValues();

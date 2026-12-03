@@ -11,10 +11,6 @@
     <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
     <script src="https://unpkg.com/@pdf-lib/fontkit@0.0.4/dist/fontkit.umd.min.js"></script>
     <script src="https://unpkg.com/bidi-js@1.0.3/dist/bidi.min.js"></script>
-    <!-- יצירת ה-PDF ב-Word של מיקרוסופט: התחברות לחשבון מיקרוסופט -->
-    <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.30.0/lib/msal-browser.min.js"></script>
-    <script src="../shared/ms-config.js?v=2d25c813"></script>
-    <script src="../shared/word-pdf.js?v=98d8c849"></script>
     <script src="forms.js?v=8a9b3150"></script>
     <script>
         // הגדרות האתר: ערכי ברירת מחדל לשדות "רשות הרישוי" ו"יישוב"
@@ -37,12 +33,11 @@
         <div class="actions">
             <label class="zip-option"><input type="checkbox" id="asZip"> הורדה כקובץ ZIP אחד במקום קבצים נפרדים</label>
             <label class="zip-option"><input type="checkbox" id="asWord"> הורדה כקובצי Word (לעריכה) במקום PDF</label>
-            <p class="hint" id="msStatus" hidden></p>
             <button id="generateBtn" onclick="generate()">מלא והורד את הטפסים שנבחרו</button>
         </div>
     </div>
 
-    <script src="../shared/forms-app.js?v=8cee6e77"></script>
+    <script src="../shared/forms-app.js?v=83de6bc5"></script>
 </body>
 
 </html>
