@@ -449,13 +449,12 @@ async function fillForm(form, values) {
 // ---------- טפסי PDF (שדות דן) ----------
 // בטופס PDF כותבים את הטקסט מעל הקווים הריקים, לפי המיקום שנשמר ב-forms.js.
 
-// טפסי Word יורדים כ-Word (ואת ה-PDF עושים בממיר שמשתמש ב-Word שבמחשב, tools-windows/ממיר-ל-PDF.bat),
-// אלא אם סומן "PDF ישירות מהאתר". טפסי שדות דן הם PDF תמיד.
+// טפסי Word יורדים כ-PDF, אלא אם סומן "הורדה כ-Word". טפסי שדות דן הם PDF תמיד.
 // לכל טופס Word יש גרסת PDF מוכנה (templates-pdf, נבנתה ע"י tools/build_word_pdfs.py) ומיקומי השדות בה (pdfFields).
 function asPdf(form) {
     if (form.type === 'pdf') return true;
-    const direct = document.getElementById('asPdfDirect');
-    return Boolean(form.pdfFields) && Boolean(direct && direct.checked);
+    const asWord = document.getElementById('asWord');
+    return Boolean(form.pdfFields) && !(asWord && asWord.checked);
 }
 
 const fontCache = {};
